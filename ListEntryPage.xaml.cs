@@ -5,25 +5,49 @@ namespace ChiuariuMedeeaLab7;
 
 public partial class ListEntryPage : ContentPage
 {
-    readonly ShoppingListDatabase database;
+    readonly IShopListService service;
 
-    public ListEntryPage(ShoppingListDatabase database)
+    public ListEntryPage(IShopListService service)
     {
         InitializeComponent();
-        this.database = database;
+        this.service = service;
     }
 
-    // Reîncarcă listele de fiecare dată când pagina devine vizibilă.
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-
-        string text = searchBar.Text ?? string.Empty;
-
-        collectionView.ItemsSource = string.IsNullOrEmpty(text)
-            ? await database.GetShopListsAsync()
-            : await database.SearchShopListsAsync(text);
+        await LoadShopListsAsync();
     }
+
+    async Task LoadShopListsAsync()
+    {
+        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+        {
+            await DisplayAlertAsync(
+                "Fără conexiune",
+                "Verificați conexiunea la internet.",
+                "OK");
+
+            return;
+        }
+
+        try
+        {
+            string text = searchBar.Text ?? string.Empty;
+
+            collectionView.ItemsSource = string.IsNullOrEmpty(text)
+                ? await service.GetShopListsAsync()
+                : await service.SearchShopListsAsync(text);
+        }
+        catch (HttpRequestException ex)
+        {
+            await DisplayAlertAsync(
+                "Eroare",
+                $"Listele nu au putut fi încărcate: {ex.Message}",
+                "OK");
+        }
+    }
+
     async void OnShopListAddedClicked(object? sender, EventArgs e)
     {
         await Shell.Current.GoToAsync(
@@ -41,7 +65,6 @@ public partial class ListEntryPage : ContentPage
         if (e.CurrentSelection.FirstOrDefault() is not ShopList slist)
             return;
 
-        // Permite selectarea aceleiași liste din nou.
         collectionView.SelectedItem = null;
 
         await Shell.Current.GoToAsync(
@@ -51,12 +74,20 @@ public partial class ListEntryPage : ContentPage
                 ["ShopList"] = slist
             });
     }
+
     async void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
     {
-        string text = e.NewTextValue ?? string.Empty;
-
-        collectionView.ItemsSource = string.IsNullOrEmpty(text)
-            ? await database.GetShopListsAsync()
-            : await database.SearchShopListsAsync(text);
+        await LoadShopListsAsync();
+    }
+    async void OnRefreshing(object? sender, EventArgs e)
+    {
+        try
+        {
+            await LoadShopListsAsync();
+        }
+        finally
+        {
+            refreshView.IsRefreshing = false;
+        }
     }
 }

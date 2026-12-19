@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using ChiuariuMedeeaLab7.Data;
+
 namespace ChiuariuMedeeaLab7
 {
     public static class MauiProgram
@@ -7,6 +8,7 @@ namespace ChiuariuMedeeaLab7
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();
+
             builder
                 .UseMauiApp<App>()
                 .ConfigureFonts(fonts =>
@@ -14,7 +16,13 @@ namespace ChiuariuMedeeaLab7
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
-            builder.Services.AddSingleton<ShoppingListDatabase>();
+
+            builder.Services.AddSingleton(new HttpClient
+            {
+                BaseAddress = new Uri(Constants.BaseAddress)
+            });
+
+            builder.Services.AddSingleton<IShopListService, RestShopListService>();
             builder.Services.AddSingleton<ListEntryPage>();
             builder.Services.AddTransient<ListPage>();
 
