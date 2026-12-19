@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="../ShoppingListAPI/ShoppingListAPI.csproj" Id="20c6528c-e32f-42ad-90fb-9e1b2b019611" />
+  <Project Path="ShoppingListAPI/ShoppingListAPI.csproj" Id="20c6528c-e32f-42ad-90fb-9e1b2b019611" />
   <Project Path="ChiuariuMedeeaLab7.csproj">
     <Deploy Solution="Debug|*" />
   </Project>

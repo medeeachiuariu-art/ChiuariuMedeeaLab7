@@ -1,0 +1,54 @@
+@ShoppingListAPI_HostAddress = http://localhost:5013
+
+GET {{ShoppingListAPI_HostAddress}}/api/shoplists
+Accept: application/json
+
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+  "description": "Cumpărături facultate",
+  "date": "2026-12-19T10:00:00"
+}
+
+###
+
+PUT {{ShoppingListAPI_HostAddress}}/api/shoplists/3
+Content-Type: application/json
+
+{
+  "id": 3,
+  "description": "Cumpărături weekend (modificat)",
+  "date": "2026-12-19T10:00:00"
+}
+
+###
+
+DELETE {{ShoppingListAPI_HostAddress}}/api/shoplists/3
+
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+  "description": "",
+  "date": "2026-12-19T10:00:00"
+}
+###
+
+GET {{ShoppingListAPI_HostAddress}}/api/shoplists/search?text=facultate
+Accept: application/json
+
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+  "description": "Test refresh",
+  "date": "2026-12-19T20:00:00",
+  "budget": 100
+}
